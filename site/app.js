@@ -21,12 +21,15 @@ function renderDemo(results) {
   select.innerHTML = items.map((item) => `<option value="${item.id}">Photo ${item.id + 1}: ${item.actual}</option>`).join('');
   document.querySelector('#demo-count').textContent = `${items.length} sample photos`;
   document.querySelector('#miss-count').textContent = `Wrong answers on test photos: ${results.misclassified.length}`;
-  document.querySelector('#errors-grid').innerHTML = results.misclassified.length ? results.misclassified.map((item) => `<article class="result-card"><img src="${item.image}" alt="Test photo the model got wrong" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px"><span class="eyebrow">Really ${item.actual}, model said ${item.predicted}</span><strong>Model was ${formatPercent(item.confidence)} sure</strong></article>`).join('') : '<p class="prose">No wrong answers on the test photos in this run.</p>';
+  document.querySelector('#errors-grid').innerHTML = results.misclassified.length ? results.misclassified.map((item) => `<article><div class="photo"><img src="${item.image}" alt="Test photo the model got wrong"><strong class="stamp bad">Wrong</strong></div><div><h4 class="h3">Really ${item.actual}, model said ${item.predicted}</h4><p class="prose">Model was ${formatPercent(item.confidence)} sure</p></div></article>`).join('') : '<p class="prose">No wrong answers on the test photos in this run.</p>';
   const update = () => {
     const item = items.find((candidate) => candidate.id === Number(select.value));
     const correct = item.actual === item.predicted;
     document.querySelector('#demo-image').src = item.image;
-    document.querySelector('#demo-prediction').textContent = item.predicted === 'defective' ? 'Defective' : 'Acceptable';
+    const verdict = document.querySelector('#demo-prediction');
+    verdict.textContent = item.predicted === 'defective' ? 'Defective' : 'Acceptable';
+    verdict.classList.toggle('bad', item.predicted === 'defective');
+    document.querySelector('#demo-explanation').classList.toggle('error', !correct);
     document.querySelector('#demo-confidence').textContent = `Model was ${formatPercent(item.confidence)} sure`;
     document.querySelector('#demo-explanation').textContent = correct ? `Right answer. This bottle really is ${item.actual}.` : `Wrong answer. This bottle really is ${item.actual}.`;
   };

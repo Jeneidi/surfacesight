@@ -5,22 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SurfaceSight | Spots defective bottles in photos</title>
   <meta name="description" content="SurfaceSight looks at a photo of a bottle and says good or defective. It missed 1 of 59 test photos and runs on an ordinary laptop processor.">
-  <meta name="theme-color" content="#0E2529">
-  <meta name="color-scheme" content="dark">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230e2529'/%3E%3Cg transform='translate(4 4) scale(.667)' fill='none' stroke='%23f0a55b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2h8'/%3E%3Cpath d='M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2'/%3E%3Cpath d='M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0'/%3E%3C/g%3E%3C/svg%3E">
+  <meta name="theme-color" content="#E3B778">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23E3B778'/%3E%3Cg transform='translate(4 4) scale(.667)' fill='none' stroke='%23111' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2h8'/%3E%3Cpath d='M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2'/%3E%3Cpath d='M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="kit.css">
   <style>
-    .inspection-card { overflow: hidden; }
-    .inspection-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 12px; background: var(--color-booth); }
-    .demo-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
-    .result-card { border: 1px solid var(--color-rule); border-radius: 12px; padding: 1rem; background: color-mix(in srgb, var(--color-booth) 78%, transparent); }
-    .result-card strong { display: block; font: 600 1.4rem var(--font-serif); margin-top: .25rem; }
-    .metrics-table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
-    .metrics-table th, .metrics-table td { padding: .8rem .5rem; border-bottom: 1px solid var(--color-rule); text-align: left; }
-    .metrics-table th:last-child, .metrics-table td:last-child { text-align: right; }
-    .label-row { display:flex; justify-content:space-between; gap:1rem; align-items:center; }
-    .status-note { min-height: 1.5rem; }
-    @media (max-width: 768px) { .demo-grid { grid-template-columns: 1fr; } .metrics-table { font-size: .9rem; } }
+    /* Cardboard brown, bottles on a conveyor. */
+    :root { --field: #E3B778; }
+    .rim { width: 100%; max-width: 27rem; }
+    .answer { display: grid; gap: 1.5rem; }
+    .chain li { text-wrap: balance; }
+    #metric-latency { text-transform: none; }
+    .chain small { max-width: 30em; }
+    .metrics-table { margin-top: 3rem; }
+    .label-row { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+    .photo { position: relative; margin-top: 1rem; border: var(--rule); }
+    .photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .photo .stamp { position: absolute; left: -2px; top: -2px; font-size: clamp(2.5rem, 1.5rem + 4vw, 4.5rem); }
+    .status-note { min-height: 1.5rem; margin-top: 1rem; font-weight: 700; }
+    .status-note.error { color: var(--red); }
+    .miss { margin-top: 2rem; padding-top: 1rem; border-top: 5px solid var(--ink); }
+    .miss .prose { margin-top: 0.75rem; }
+    .wrong { margin-top: clamp(3rem, 6vw, 5rem); }
+    .wrong article { display: grid; gap: 1.25rem 2rem; margin-top: 1.5rem; align-items: end; }
+    .wrong .photo { margin-top: 0; }
+    .wrong article p { margin-top: 0.5rem; }
+    .facts { margin-top: 2rem; }
+    .facts div { display: grid; gap: 0.25rem 2rem; padding-block: 1rem; border-top: var(--rule); }
+    .facts div:last-child { border-bottom: var(--rule); }
+    .facts dt { font-size: 1.5rem; font-stretch: 68%; font-weight: 800; line-height: 1.1; text-transform: uppercase; }
+    .facts dd { max-width: 46em; overflow-wrap: anywhere; }
+    @media (min-width: 700px) { .facts div { grid-template-columns: 11rem 1fr; } .wrong article { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+    @media (max-width: 639px) { .metrics-table { font-size: 0.875rem; } .metrics-table :is(th, td) { padding-right: 0.6rem; } }
   </style>
 </head>
 <body>
@@ -36,12 +53,90 @@
 
   <main id="main" tabindex="-1">
     <section class="hero wrap" id="top" aria-labelledby="title">
-      <div class="hero-bg" aria-hidden="true">
-        <video class="hero-bg-full" src="media/hero-full.mp4" poster="media/hero-full.jpg" muted loop playsinline preload="auto"></video>
-      </div>
-      <h1 id="title" class="display"><span class="line"><span>Spots defective bottles</span></span><span class="line"><span>from a single photo.</span></span></h1>
+      <div class="hero-text">
+      <h1 id="title" class="display">Spots defective bottles from one photo.</h1>
       <p class="lead hero-sub">SurfaceSight looks at a bottle photo, says good or defective, and missed only 1 of 59 test photos (a 96.0% accuracy score, versus 87.0% for the simple method).</p>
       <div class="hero-actions"><a class="btn btn-primary" href="#try">Try the demo</a><a class="btn btn-ghost" href="#results">See the results</a></div>
+      </div>
+<svg class="hero-scene scene" viewBox="0 0 800 640" aria-hidden="true">
+<polygon class="face" points="15,188 151,188 2100,1000 705,1000"/>
+<path class="thin" d="M15 188H151"/>
+<path class="thin" d="M18 192H160"/>
+<path class="thin" d="M21 196H170"/>
+<path class="thin" d="M25 200H181"/>
+<path class="thin" d="M30 205H193"/>
+<path class="thin" d="M34 211H206"/>
+<path class="thin" d="M39 217H220"/>
+<path class="thin" d="M45 224H236"/>
+<path class="thin" d="M51 231H255"/>
+<path class="thin" d="M59 240H275"/>
+<path class="thin" d="M67 249H298"/>
+<path class="thin" d="M76 261H325"/>
+<path class="thin" d="M87 274H356"/>
+<path class="thin" d="M100 289H393"/>
+<path class="thin" d="M116 307H437"/>
+<path class="thin" d="M135 329H490"/>
+<path class="thin" d="M158 357H556"/>
+<path class="thin" d="M188 392H640"/>
+<path class="thin" d="M227 437H750"/>
+<path class="thin" d="M280 500H901"/>
+<path class="thin" d="M359 593H1122"/>
+<path class="thin" d="M484 740H1475"/>
+<polygon class="solid" points="151,179 151,188 2100,1000 2100,910"/>
+<polygon class="solid" points="15,188 15,214 705,1270 705,1000"/>
+<polygon class="solid" points="4,72 162,72 162,214 4,214"/>
+<rect fill="var(--field)" stroke="none" x="25" y="98" width="115" height="90"/>
+<rect class="solid" x="25" y="96" width="13" height="56"/>
+<rect class="solid" x="51" y="96" width="13" height="56"/>
+<rect class="solid" x="77" y="96" width="13" height="56"/>
+<rect class="solid" x="102" y="96" width="13" height="56"/>
+<rect class="solid" x="128" y="96" width="13" height="56"/>
+<path class="solid" d="M113.5 200.0 L113.5 153.0 L113.5 152.4 L113.6 151.6 L113.6 150.6 L113.8 149.7 L114.0 148.8 L114.3 147.9 L114.8 147.1 L115.3 146.2 L115.9 145.4 L116.5 144.6 L117.2 143.7 L118.0 142.9 L118.9 142.0 L119.7 141.2 L120.5 140.4 L121.2 139.5 L121.9 138.7 L122.5 137.9 L123.0 137.1 L123.5 136.2 L123.9 135.3 L124.2 134.4 L124.4 133.4 L124.6 132.4 L124.8 131.1 L125.0 129.5 L125.1 127.6 L125.2 125.6 L125.3 123.9 L125.4 122.7 L123.2 121.9 L123.2 116.0 A8.8 0.5 0 0 1 140.8 116.0 L140.8 116.0 L140.8 121.9 L138.6 122.7 L138.7 123.9 L138.8 125.6 L138.9 127.6 L139.0 129.5 L139.2 131.1 L139.4 132.4 L139.6 133.4 L139.8 134.4 L140.1 135.3 L140.5 136.2 L141.0 137.1 L141.5 137.9 L142.1 138.7 L142.8 139.5 L143.5 140.4 L144.3 141.2 L145.1 142.0 L146.0 142.9 L146.8 143.7 L147.5 144.6 L148.1 145.4 L148.7 146.2 L149.2 147.1 L149.7 147.9 L150.0 148.8 L150.2 149.7 L150.4 150.6 L150.4 151.6 L150.5 152.4 L150.5 153.0 L150.5 200.0 A18.5 2.1 0 0 1 113.5 200.0Z"/>
+<path fill="var(--field)" stroke="none" d="M115.2 185.7A16.8 1.6 0 0 0 148.8 185.7V163.0A16.8 1.2 0 0 1 115.2 163.0Z"/>
+<path class="solid" d="M115.0 180.7A17.0 1.5 0 0 0 149.0 180.7V177.3A17.0 1.5 0 0 1 115.0 177.3Z"/>
+<ellipse cx="132.0" cy="116.0" rx="6.0" ry="0.5" fill="var(--field)" stroke="none"/>
+<path class="solid" d="M151.7 222.0 L151.7 164.6 L151.7 163.9 L151.8 162.9 L151.8 161.8 L152.0 160.6 L152.3 159.5 L152.7 158.5 L153.2 157.4 L153.9 156.4 L154.6 155.4 L155.3 154.4 L156.2 153.3 L157.2 152.3 L158.3 151.3 L159.3 150.3 L160.2 149.2 L161.1 148.2 L161.9 147.2 L162.6 146.2 L163.3 145.2 L163.9 144.1 L164.3 143.0 L164.7 141.9 L165.0 140.8 L165.2 139.5 L165.5 138.0 L165.7 136.0 L165.8 133.7 L166.0 131.3 L166.1 129.2 L166.2 127.7 L163.5 126.7 L163.5 119.5 A10.7 0.5 0 0 1 185.0 119.5 L185.0 119.5 L185.0 126.7 L182.3 127.7 L182.4 129.2 L182.5 131.3 L182.6 133.7 L182.8 136.0 L183.0 138.0 L183.3 139.5 L183.5 140.8 L183.8 141.9 L184.1 143.0 L184.6 144.1 L185.2 145.2 L185.9 146.2 L186.6 147.2 L187.4 148.2 L188.3 149.2 L189.2 150.3 L190.2 151.3 L191.3 152.3 L192.3 153.3 L193.1 154.4 L193.9 155.4 L194.6 156.4 L195.2 157.4 L195.8 158.5 L196.2 159.5 L196.5 160.6 L196.6 161.8 L196.7 162.9 L196.8 163.9 L196.8 164.6 L196.8 222.0 A22.6 3.1 0 0 1 151.7 222.0Z"/>
+<path fill="var(--field)" stroke="none" d="M153.7 204.6A20.5 2.4 0 0 0 194.7 204.6V176.9A20.5 1.8 0 0 1 153.7 176.9Z"/>
+<path class="solid" d="M153.5 198.4A20.7 2.3 0 0 0 195.0 198.4V194.3A20.7 2.2 0 0 1 153.5 194.3Z"/>
+<ellipse cx="174.2" cy="119.5" rx="7.3" ry="0.5" fill="var(--field)" stroke="none"/>
+<path class="solid" d="M203.7 252.0 L203.7 180.5 L203.8 179.6 L203.8 178.4 L203.9 177.0 L204.1 175.5 L204.5 174.1 L205.0 172.8 L205.7 171.6 L206.4 170.3 L207.3 169.0 L208.3 167.7 L209.4 166.5 L210.6 165.2 L211.9 163.9 L213.2 162.6 L214.4 161.3 L215.4 160.1 L216.4 158.9 L217.4 157.6 L218.2 156.3 L218.9 155.0 L219.5 153.6 L219.9 152.2 L220.3 150.8 L220.6 149.2 L220.9 147.3 L221.2 144.9 L221.4 142.0 L221.6 139.0 L221.7 136.4 L221.8 134.5 L218.5 133.3 L218.5 124.3 A13.4 0.5 0 0 1 245.2 124.3 L245.2 124.3 L245.2 133.3 L241.9 134.5 L242.0 136.4 L242.1 139.0 L242.3 142.0 L242.5 144.9 L242.8 147.3 L243.1 149.2 L243.4 150.8 L243.7 152.2 L244.2 153.6 L244.8 155.0 L245.5 156.3 L246.3 157.6 L247.3 158.9 L248.3 160.1 L249.3 161.3 L250.5 162.6 L251.8 163.9 L253.1 165.2 L254.3 166.5 L255.4 167.7 L256.4 169.0 L257.2 170.3 L258.0 171.6 L258.7 172.8 L259.2 174.1 L259.6 175.5 L259.8 177.0 L259.9 178.4 L259.9 179.6 L260.0 180.5 L260.0 252.0 A28.1 4.7 0 0 1 203.7 252.0Z"/>
+<path fill="var(--field)" stroke="none" d="M206.3 230.3A25.5 3.7 0 0 0 257.4 230.3V195.8A25.5 2.7 0 0 1 206.3 195.8Z"/>
+<path class="solid" d="M206.0 222.6A25.8 3.5 0 0 0 257.7 222.6V217.5A25.8 3.4 0 0 1 206.0 217.5Z"/>
+<ellipse cx="231.8" cy="124.3" rx="9.1" ry="0.5" fill="var(--field)" stroke="none"/>
+<polyline points="216,179 217,177 217,176 217,175 217,173 218,172 218,171 219,169 219,168 220,166 221,165 222,164 222,162 223,161 223,160 224,158 224,157 225,156 225,154 225,153 225,151 226,150 226,148 226,145" stroke="var(--field)" stroke-width="1.8"/>
+<path class="solid" d="M276.6 294.0 L276.6 202.7 L276.7 201.6 L276.7 200.1 L276.8 198.2 L277.1 196.4 L277.6 194.6 L278.2 193.0 L279.1 191.3 L280.1 189.7 L281.2 188.1 L282.4 186.4 L283.8 184.8 L285.4 183.2 L287.1 181.6 L288.7 179.9 L290.2 178.3 L291.5 176.7 L292.8 175.1 L294.0 173.5 L295.1 171.9 L296.0 170.2 L296.7 168.4 L297.3 166.7 L297.8 164.8 L298.1 162.8 L298.5 160.4 L298.9 157.3 L299.1 153.5 L299.4 149.7 L299.5 146.4 L299.7 144.1 L295.4 142.4 L295.4 131.0 A17.1 0.6 0 0 1 329.6 131.0 L329.6 131.0 L329.6 142.4 L325.3 144.1 L325.4 146.4 L325.6 149.7 L325.8 153.5 L326.1 157.3 L326.4 160.4 L326.8 162.8 L327.2 164.8 L327.7 166.7 L328.2 168.4 L329.0 170.2 L329.9 171.9 L331.0 173.5 L332.2 175.1 L333.4 176.7 L334.8 178.3 L336.3 179.9 L337.9 181.6 L339.6 183.2 L341.2 184.8 L342.5 186.4 L343.8 188.1 L344.9 189.7 L345.9 191.3 L346.7 193.0 L347.4 194.6 L347.9 196.4 L348.1 198.2 L348.2 200.1 L348.3 201.6 L348.4 202.7 L348.4 294.0 A35.9 7.7 0 0 1 276.6 294.0Z"/>
+<path fill="var(--field)" stroke="none" d="M279.9 266.3A32.6 6.0 0 0 0 345.1 266.3V222.3A32.6 4.4 0 0 1 279.9 222.3Z"/>
+<path class="solid" d="M279.5 256.5A33.0 5.7 0 0 0 345.5 256.5V250.0A33.0 5.5 0 0 1 279.5 250.0Z"/>
+<ellipse cx="312.5" cy="131.0" rx="11.6" ry="0.5" fill="var(--field)" stroke="none"/>
+<polyline points="293,201 293,199 293,198 294,196 294,194 295,192 295,191 296,189 297,187 298,185 299,183 299,182 300,180 301,178 302,176 302,175 303,173 303,171 304,169 304,168 304,166 305,164 305,161 305,158" stroke="var(--field)" stroke-width="2.3"/>
+<path class="solid" d="M377.2 352.0 L377.2 233.5 L377.3 232.0 L377.4 230.0 L377.6 227.6 L377.9 225.2 L378.5 222.9 L379.4 220.8 L380.5 218.6 L381.7 216.5 L383.2 214.4 L384.8 212.3 L386.6 210.2 L388.7 208.1 L390.8 205.9 L392.9 203.8 L394.9 201.7 L396.6 199.6 L398.3 197.6 L399.8 195.5 L401.2 193.4 L402.4 191.1 L403.4 188.9 L404.1 186.6 L404.7 184.2 L405.2 181.5 L405.7 178.4 L406.1 174.4 L406.5 169.5 L406.8 164.6 L407.0 160.3 L407.2 157.3 L401.7 155.1 L401.7 140.3 A22.2 1.0 0 0 1 446.0 140.3 L446.0 140.3 L446.0 155.1 L440.5 157.3 L440.6 160.3 L440.9 164.6 L441.2 169.5 L441.5 174.4 L442.0 178.4 L442.5 181.5 L443.0 184.2 L443.6 186.6 L444.3 188.9 L445.3 191.1 L446.5 193.4 L447.9 195.5 L449.4 197.6 L451.1 199.6 L452.8 201.7 L454.7 203.8 L456.9 205.9 L459.0 208.1 L461.1 210.2 L462.9 212.3 L464.5 214.4 L465.9 216.5 L467.2 218.6 L468.3 220.8 L469.2 222.9 L469.8 225.2 L470.1 227.6 L470.3 230.0 L470.4 232.0 L470.5 233.5 L470.5 352.0 A46.6 13.1 0 0 1 377.2 352.0Z"/>
+<path fill="var(--field)" stroke="none" d="M381.5 316.0A42.3 10.2 0 0 0 466.2 316.0V258.9A42.3 7.5 0 0 1 381.5 258.9Z"/>
+<path class="solid" d="M381.0 303.3A42.8 9.7 0 0 0 466.7 303.3V294.8A42.8 9.3 0 0 1 381.0 294.8Z"/>
+<ellipse cx="423.8" cy="140.3" rx="15.1" ry="0.7" fill="var(--field)" stroke="none"/>
+<polyline points="398,233 399,230 399,228 399,226 400,223 401,221 401,219 402,216 403,214 404,211 406,209 407,207 408,204 409,202 410,200 411,198 411,195 412,193 413,190 413,188 413,186 414,183 414,180 414,176" stroke="var(--field)" stroke-width="3.0"/>
+<path class="solid" d="M526.4 438.0 L526.4 279.0 L526.6 277.1 L526.7 274.3 L526.9 271.2 L527.3 267.9 L528.1 264.8 L529.3 262.0 L530.8 259.1 L532.5 256.3 L534.4 253.5 L536.6 250.6 L539.0 247.8 L541.8 244.9 L544.7 242.1 L547.5 239.3 L550.1 236.4 L552.4 233.6 L554.7 230.9 L556.7 228.1 L558.6 225.2 L560.2 222.2 L561.5 219.2 L562.5 216.2 L563.3 213.0 L564.0 209.4 L564.6 205.2 L565.2 199.8 L565.7 193.3 L566.1 186.7 L566.4 180.8 L566.7 176.8 L559.2 174.0 L559.2 154.1 A29.7 1.8 0 0 1 618.7 154.1 L618.7 154.1 L618.7 174.0 L611.3 176.8 L611.5 180.8 L611.8 186.7 L612.2 193.3 L612.7 199.8 L613.3 205.2 L613.9 209.4 L614.6 213.0 L615.4 216.2 L616.4 219.2 L617.7 222.2 L619.3 225.2 L621.2 228.1 L623.3 230.9 L625.5 233.6 L627.8 236.4 L630.4 239.3 L633.2 242.1 L636.1 244.9 L638.9 247.8 L641.3 250.6 L643.5 253.5 L645.4 256.3 L647.2 259.1 L648.6 262.0 L649.8 264.8 L650.6 267.9 L651.0 271.2 L651.3 274.3 L651.4 277.1 L651.5 279.0 L651.5 438.0 A62.5 23.5 0 0 1 526.4 438.0Z"/>
+<path fill="var(--field)" stroke="none" d="M532.2 389.7A56.8 18.3 0 0 0 645.7 389.7V313.1A56.8 13.4 0 0 1 532.2 313.1Z"/>
+<path class="solid" d="M531.5 372.7A57.5 17.4 0 0 0 646.4 372.7V361.3A57.5 16.7 0 0 1 531.5 361.3Z"/>
+<ellipse cx="589.0" cy="154.1" rx="20.3" ry="1.2" fill="var(--field)" stroke="none"/>
+<polyline points="555,281 555,277 555,274 556,271 557,267 558,264 559,261 560,258 561,254 563,251 565,248 566,244 568,241 569,238 570,235 571,232 572,229 573,225 574,222 574,219 575,216 575,212 576,207 576,202" stroke="var(--field)" stroke-width="4.1"/>
+<path class="thin" d="M426 78L376 314M470 78L520 314" stroke-dasharray="14 9"/>
+<path class="paper thick" style="stroke-width:7" d="M374.0 500.0 L374.0 311.8 L374.1 309.6 L374.3 306.3 L374.5 302.6 L375.1 298.7 L376.0 295.0 L377.4 291.7 L379.1 288.3 L381.2 285.0 L383.5 281.6 L386.0 278.2 L388.9 274.9 L392.2 271.5 L395.6 268.2 L399.0 264.8 L402.0 261.4 L404.8 258.1 L407.4 254.9 L409.9 251.6 L412.1 248.2 L414.0 244.6 L415.5 241.0 L416.7 237.5 L417.6 233.7 L418.4 229.4 L419.2 224.5 L419.9 218.1 L420.5 210.4 L420.9 202.5 L421.3 195.7 L421.6 190.9 L412.8 187.5 L412.8 164.0 A35.2 2.5 0 0 1 483.2 164.0 L483.2 164.0 L483.2 187.5 L474.4 190.9 L474.7 195.7 L475.1 202.5 L475.5 210.4 L476.1 218.1 L476.8 224.5 L477.6 229.4 L478.4 233.7 L479.3 237.5 L480.5 241.0 L482.0 244.6 L483.9 248.2 L486.1 251.6 L488.6 254.9 L491.2 258.1 L494.0 261.4 L497.0 264.8 L500.4 268.2 L503.8 271.5 L507.1 274.9 L510.0 278.2 L512.5 281.6 L514.8 285.0 L516.9 288.3 L518.6 291.7 L520.0 295.0 L520.9 298.7 L521.5 302.6 L521.7 306.3 L521.9 309.6 L522.0 311.8 L522.0 500.0 A74.0 32.9 0 0 1 374.0 500.0Z"/>
+<ellipse class="solid" cx="448.0" cy="164.0" rx="24.0" ry="1.7"/>
+<polygon class="solid" points="447,158 456,187 437,208 458,236 436,275 468,299 424,341 464,367 418,410 449,434 426,488 426,488 455,436 427,413 476,370 439,346 485,304 454,281 475,241 454,213 476,193 473,166"/>
+<polyline class="mid" points="477,301 496,310 492,329 517,346"/>
+<polyline class="mid" points="432,343 410,330 399,357 379,353"/>
+<polyline class="mid" points="422,411 402,429 407,448"/>
+<polyline class="mid" points="470,368 489,395 484,414 503,444"/>
+<path class="solid" d="M212 640V22H448V40H230V640Z"/>
+<path class="solid" d="M396 0H500V58H478V80H418V58H396Z"/>
+<circle cx="478" cy="20" r="6" fill="var(--field)" stroke="none"/>
+<path class="solid" d="M741.6 562.0 L741.6 344.7 L741.7 342.0 L741.9 338.3 L742.2 334.0 L742.8 329.5 L743.9 325.3 L745.5 321.4 L747.5 317.5 L749.9 313.6 L752.5 309.7 L755.4 305.9 L758.8 302.0 L762.5 298.1 L766.5 294.2 L770.4 290.3 L773.9 286.5 L777.1 282.6 L780.2 278.9 L783.0 275.1 L785.6 271.2 L787.8 267.1 L789.5 262.9 L790.9 258.8 L792.0 254.4 L792.9 249.5 L793.8 243.8 L794.6 236.4 L795.3 227.5 L795.8 218.4 L796.2 210.5 L796.5 205.0 L786.4 201.1 L786.4 173.9 A40.7 3.3 0 0 1 867.7 173.9 L867.7 173.9 L867.7 201.1 L857.5 205.0 L857.9 210.5 L858.3 218.4 L858.8 227.5 L859.5 236.4 L860.3 243.8 L861.2 249.5 L862.1 254.4 L863.2 258.8 L864.6 262.9 L866.3 267.1 L868.5 271.2 L871.1 275.1 L873.9 278.9 L877.0 282.6 L880.2 286.5 L883.7 290.3 L887.6 294.2 L891.5 298.1 L895.3 302.0 L898.6 305.9 L901.6 309.7 L904.2 313.6 L906.6 317.5 L908.6 321.4 L910.2 325.3 L911.3 329.5 L911.9 334.0 L912.2 338.3 L912.3 342.0 L912.5 344.7 L912.5 562.0 A85.5 43.9 0 0 1 741.6 562.0Z"/>
+<path fill="var(--field)" stroke="none" d="M749.4 496.0A77.6 34.2 0 0 0 904.7 496.0V391.2A77.6 25.1 0 0 1 749.4 391.2Z"/>
+<path class="solid" d="M748.5 472.7A78.5 32.5 0 0 0 905.6 472.7V457.2A78.5 31.2 0 0 1 748.5 457.2Z"/>
+<ellipse cx="827.0" cy="173.9" rx="27.7" ry="2.3" fill="var(--field)" stroke="none"/>
+<polyline points="780,352 781,347 781,342 782,337 783,333 785,328 786,324 788,319 789,314 792,309 794,305 796,300 798,295 800,291 801,286 803,282 804,277 805,273 806,268 807,264 808,259 808,254 809,248 809,240" stroke="var(--field)" stroke-width="5.5"/>
+</svg>
+
     </section>
 
     <section class="section wrap" id="overview" aria-labelledby="overview-title">
@@ -50,17 +145,20 @@
 <p class="prose">SurfaceSight does this check from a photo. It runs on an ordinary laptop processor, with no special hardware.</p>
 <p class="prose">To be honest about its limits: the photos come from a public research collection taken in controlled lighting. This shows the method works. It has not been tested on a real factory line.</p>
 </div>
-<div class="media inspection-card"><div class="result-card"><span class="eyebrow">The question it answers</span>
-<strong>Good or defective?</strong>
-<p class="prose">It looks at one photo of a bottle opening and answers in one word, plus how sure it is.</p>
+<div class="answer"><svg class="scene rim" viewBox="0 0 400 400" role="img" aria-label="Drawing: a bottle opening seen from above, with a chip in the rim">
+<path class="thick" d="M4 60V4H60M340 4H396V60M396 340V396H340M60 396H4V340"/>
+<circle class="solid" cx="200" cy="200" r="172"/><circle cx="200" cy="200" r="150" stroke="var(--field)" stroke-width="5"/><circle class="face" cx="200" cy="200" r="126" stroke="none"/><circle class="solid" cx="200" cy="200" r="90"/>
+<path class="paper" d="M170 369 L148 330 L164 317 L152 286 L129 276 L130 259 L98 259 L78 280 L43 270 A172 172 0 0 0 170 369Z"/><path class="mid" d="M129 276L118 306L92 304"/>
+</svg>
+<div><h3 class="h3">Good or defective?</h3>
+<p class="prose">It looks at one photo of a bottle opening and answers in one word, plus how sure it is.</p></div>
 </div>
 </div>
-</div>
-      <div class="split flip"><div class="media inspection-card"><div class="result-card"><span class="eyebrow">Runs on a normal laptop</span>
-<strong>Smaller and faster, same score</strong>
-<p class="prose">The compressed version is about 4 times smaller and about 5.4 times faster, and it still scores 96.0%.</p>
-</div>
-</div>
+      <div class="split flip"><ol class="chain">
+<li>Everyday photos<small>What the model already knows how to see.</small></li>
+<li>Good and broken bottles<small>What it is taught here.</small></li>
+<li>Smaller and faster, same score<small>The compressed version runs on a normal laptop. It is about 4 times smaller and about 5.4 times faster, and it still scores 96.0%.</small></li>
+</ol>
 <div><h3 class="h3">What it does</h3>
 <p class="prose">It starts from an image-recognition model that already knows how to see everyday photos. Then it teaches that model what good and broken bottles look like. Starting this way needs far fewer photos than learning from scratch.</p>
 <p class="prose">Last, it compresses the model so it is small and quick enough for an ordinary computer.</p>
@@ -110,38 +208,35 @@
 </ol></div>
 </section>
 
-    <section class="section wrap" id="try" aria-labelledby="try-title"><div class="split flip"><div class="card"><div class="label-row"><label class="label" for="demo-select">Pick a sample bottle photo</label>
-<span class="mono" id="demo-count"></span>
-</div>
-<select id="demo-select" class="control" aria-describedby="demo-note"></select><div class="inspection-card" style="margin-top:1rem"><img id="demo-image" alt="Sample bottle photo, seen from above"></div>
-<div class="result-card" style="margin-top:1rem"><span class="eyebrow">What the model said</span>
-<strong id="demo-prediction">Loading</strong>
-<p class="prose status-note" id="demo-explanation"></p>
-<p class="mono" id="demo-confidence"></p>
-</div>
-<p class="hint" id="demo-note">No sign-up needed. These are saved answers from the real test, shown next to the true answer.</p>
-</div>
-<div><h2 id="try-title" class="h2">Try it</h2>
+    <section class="section wrap" id="try" aria-labelledby="try-title"><div class="split"><div><h2 id="try-title" class="h2">Try it</h2>
 <p class="prose">Pick a photo, see what the model said, and compare it with the true answer. The list includes the one photo it got wrong.</p>
-<div class="result-card"><span class="eyebrow">Its mistakes</span>
-<strong id="miss-count">Loading</strong>
+<div class="miss"><h3 class="h3" id="miss-count">Loading</h3>
 <p class="prose">Its only miss was a bottle with a small break at the rim, which it called good. It never threw out a good bottle.</p>
 </div>
 </div>
+<div><div class="label-row"><label class="label" for="demo-select">Pick a sample bottle photo</label>
+<span id="demo-count"></span>
 </div>
-<div style="margin-top:3rem"><h3 class="h3">Test photos it got wrong</h3>
-<div id="errors-grid" class="demo-grid"></div>
+<select id="demo-select" class="control" aria-describedby="demo-note"></select>
+<div class="photo"><img id="demo-image" alt="Sample bottle photo, seen from above"><strong class="stamp" id="demo-prediction" aria-live="polite">Loading</strong></div>
+<p class="prose status-note" id="demo-explanation"></p>
+<p id="demo-confidence"></p>
+<p class="hint" id="demo-note">No sign-up needed. These are saved answers from the real test, shown next to the true answer.</p>
+</div>
+</div>
+<div class="wrong"><h3 class="h3">Test photos it got wrong</h3>
+<div id="errors-grid"></div>
 </div>
 </section>
 
     <section class="section wrap" id="technical" aria-labelledby="technical-title"><h2 id="technical-title" class="h2">Technical details</h2>
-<div class="prose"><p><b>Data.</b> MVTec AD, bottle category: 292 images (good, broken_large, broken_small, contamination), from the public file-level mirror huggingface.co/datasets/foersben/mvtec-ad, since the official MVTec page needs a download form. License CC BY-NC-SA 4.0, not for commercial use. Raw images stay outside the site.</p>
-<p><b>Split.</b> Seeded (42) 80/20 stratified split: 233 train, 59 holdout, checked for no filename overlap.</p>
-<p><b>Models.</b> Baseline: logistic regression on frozen ImageNet ResNet18 features. Fine-tune: ResNet18 layer 4 plus classifier head, two epochs on CPU (PyTorch, torchvision).</p>
-<p><b>Metric.</b> Binary defect F1 on the holdout: baseline 0.870, fine-tuned 0.96, ONNX int8 0.96 (no change). One false negative (broken_small/005), zero false positives.</p>
-<p><b>Export.</b> ONNX export, then static QDQ int8 quantization with calibration (ONNX Runtime). Size 44,788,648 to 11,231,354 bytes. Median CPU latency 8.76 ms (PyTorch) to 1.63 ms (int8). Fixed-sample check: max absolute logit difference 0.936 under a 1.0 tolerance, and PyTorch and ONNX predictions agree.</p>
-<p><b>Limitations.</b> One category, two epochs, image-level classification only (no pixel-level localization). A controlled benchmark, not a production line; verify the mirror against the official source before any commercial or redistributed use. The site is a static recorded demo.</p>
-</div>
+<dl class="facts"><div><dt>Data</dt><dd>MVTec AD, bottle category: 292 images (good, broken_large, broken_small, contamination), from the public file-level mirror huggingface.co/datasets/foersben/mvtec-ad, since the official MVTec page needs a download form. License CC BY-NC-SA 4.0, not for commercial use. Raw images stay outside the site.</dd></div>
+<div><dt>Split</dt><dd>Seeded (42) 80/20 stratified split: 233 train, 59 holdout, checked for no filename overlap.</dd></div>
+<div><dt>Models</dt><dd>Baseline: logistic regression on frozen ImageNet ResNet18 features. Fine-tune: ResNet18 layer 4 plus classifier head, two epochs on CPU (PyTorch, torchvision).</dd></div>
+<div><dt>Metric</dt><dd>Binary defect F1 on the holdout: baseline 0.870, fine-tuned 0.96, ONNX int8 0.96 (no change). One false negative (broken_small/005), zero false positives.</dd></div>
+<div><dt>Export</dt><dd>ONNX export, then static QDQ int8 quantization with calibration (ONNX Runtime). Size 44,788,648 to 11,231,354 bytes. Median CPU latency 8.76 ms (PyTorch) to 1.63 ms (int8). Fixed-sample check: max absolute logit difference 0.936 under a 1.0 tolerance, and PyTorch and ONNX predictions agree.</dd></div>
+<div><dt>Limitations</dt><dd>One category, two epochs, image-level classification only (no pixel-level localization). A controlled benchmark, not a production line; verify the mirror against the official source before any commercial or redistributed use. The site is a static recorded demo.</dd></div>
+</dl>
 </section>
 
     <section class="section band center" aria-labelledby="cta-title"><div class="wrap"><h2 id="cta-title" class="h2">Read the code.</h2>
