@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import random
+from collections import Counter
 from pathlib import Path
 from typing import Iterable
 
@@ -46,8 +48,12 @@ def list_samples(data_root: Path) -> list[dict[str, object]]:
         label = 0 if class_dir.name == "good" else 1
         for path in sorted(class_dir.glob("*.png")):
             samples.append({"path": str(path), "label": label, "class_name": class_dir.name})
-    if not samples:
-        raise FileNotFoundError(f"No MVTec bottle PNG files found under {data_root}")
+    counts = Counter(Path(item["path"]).parent.relative_to(bottle).as_posix() for item in samples)
+    if counts != {"train/good": 209, "test/good": 20, "test/broken_large": 20,
+                  "test/broken_small": 22, "test/contamination": 21}:
+        raise ValueError(f"Unexpected or incomplete MVTec bottle data: {counts}")
+    if len({hashlib.sha256(Path(item["path"]).read_bytes()).digest() for item in samples}) != len(samples):
+        raise ValueError("Duplicate bottle image content")
     return samples
 
 
@@ -94,5 +100,5 @@ def binary_f1(labels: Iterable[int], predictions: Iterable[int]) -> float:
 
 def save_json(path: Path, value: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2) + "\n")
+    path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SurfaceSight | Spots defective bottles in photos</title>
-  <meta name="description" content="SurfaceSight looks at a photo of a bottle and says good or defective. It missed 1 of 59 test photos and runs on an ordinary laptop processor.">
+  <meta name="description" content="SurfaceSight checks bottle photos for breaks and contamination. It missed one defect on 59 photos set aside for testing.">
   <meta name="theme-color" content="#E3B778">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23E3B778'/%3E%3Cg transform='translate(4 4) scale(.667)' fill='none' stroke='%23111' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2h8'/%3E%3Cpath d='M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2'/%3E%3Cpath d='M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0'/%3E%3C/g%3E%3C/svg%3E">
@@ -54,8 +54,8 @@
   <main id="main" tabindex="-1">
     <section class="hero wrap" id="top" aria-labelledby="title">
       <div class="hero-text">
-      <h1 id="title" class="display">Spots defective bottles from one photo.</h1>
-      <p class="lead hero-sub">SurfaceSight looks at a bottle photo, says good or defective, and missed only 1 of 59 test photos (a 96.0% accuracy score, versus 87.0% for the simple method).</p>
+      <h1 id="title" class="display">Which bottles need a closer look?</h1>
+      <p class="lead hero-sub">SurfaceSight helps inspectors spot breaks or contamination in a photo of a bottle opening. On 59 photos set aside for testing, it caught 12 of 13 defects. A simpler check caught 10. Both passed all 46 good bottles.</p>
       <div class="hero-actions"><a class="btn btn-primary" href="#try">Try the demo</a><a class="btn btn-ghost" href="#results">See the results</a></div>
       </div>
 <svg class="hero-scene scene" viewBox="0 0 800 640" aria-hidden="true">
@@ -140,10 +140,10 @@
     </section>
 
     <section class="section wrap" id="overview" aria-labelledby="overview-title">
-      <div class="split"><div><h2 id="overview-title" class="h2">Checking every bottle by eye is slow and tiring.</h2>
-<p class="prose">Factories inspect products by eye before they ship. A worker may look at thousands of bottles in one shift, and a tired eye can miss a chipped rim or dirt inside. A chipped bottle that slips through can cut a customer or force a recall.</p>
-<p class="prose">SurfaceSight does this check from a photo. It runs on an ordinary laptop processor, with no special hardware.</p>
-<p class="prose">To be honest about its limits: the photos come from a public research collection taken in controlled lighting. This shows the method works. It has not been tested on a real factory line.</p>
+      <div class="split"><div><h2 id="overview-title" class="h2">What can an inspector see?</h2>
+<p class="prose">A small break in the rim can be easy to miss. SurfaceSight flags bottles for an inspector to check.</p>
+<p class="prose">The tool flags a bottle for review. An inspector still has to locate the problem.</p>
+<p class="prose">All photos came from one controlled research collection. We did not test a factory line or a second camera setup.</p>
 </div>
 <div class="answer"><svg class="scene rim" viewBox="0 0 400 400" role="img" aria-label="Drawing: a bottle opening seen from above, with a chip in the rim">
 <path class="thick" d="M4 60V4H60M340 4H396V60M396 340V396H340M60 396H4V340"/>
@@ -151,54 +151,54 @@
 <path class="paper" d="M170 369 L148 330 L164 317 L152 286 L129 276 L130 259 L98 259 L78 280 L43 270 A172 172 0 0 0 170 369Z"/><path class="mid" d="M129 276L118 306L92 304"/>
 </svg>
 <div><h3 class="h3">Good or defective?</h3>
-<p class="prose">It looks at one photo of a bottle opening and answers in one word, plus how sure it is.</p></div>
+<p class="prose">The score shows how sure the tool is about one bottle. It can be very sure and still miss a break.</p></div>
 </div>
 </div>
       <div class="split flip"><ol class="chain">
-<li>Everyday photos<small>What the model already knows how to see.</small></li>
-<li>Good and broken bottles<small>What it is taught here.</small></li>
-<li>Smaller and faster, same score<small>The compressed version runs on a normal laptop. It is about 4 times smaller and about 5.4 times faster, and it still scores 96.0%.</small></li>
+<li>Everyday photos<small>Both checks start with what they learned from ordinary pictures.</small></li>
+<li>Bottle photos<small>Examples of good, broken and contaminated bottles.</small></li>
+<li>Smaller file, same score<small>The compressed copy takes about a quarter as much space as the full-size copy. Both versions earned a defect score of 96.0%.</small></li>
 </ol>
-<div><h3 class="h3">What it does</h3>
-<p class="prose">It starts from an image-recognition model that already knows how to see everyday photos. Then it teaches that model what good and broken bottles look like. Starting this way needs far fewer photos than learning from scratch.</p>
-<p class="prose">Last, it compresses the model so it is small and quick enough for an ordinary computer.</p>
+<div><h3 class="h3">What changed between the two checks?</h3>
+<p class="prose">The simpler check uses patterns it learned from everyday photos. It learns which of those patterns signal a bottle defect.</p>
+<p class="prose">SurfaceSight also learns to change which patterns it looks for in the photos. We compressed a copy to run on a computer’s main processor.</p>
 </div>
 </div>
     </section>
 
-    <section class="section band center" id="results" aria-labelledby="results-title"><div class="wrap"><h2 id="results-title" class="h2">Results on photos it never saw while learning</h2>
-<p class="lead">All numbers come from 59 test photos kept aside while the model learned, measured on an ordinary laptop processor.</p>
-<p class="prose">The accuracy score runs from 0% to 100%, and higher is better. It counts both kinds of mistake: letting a defective bottle through, and throwing out a good one.</p>
+    <section class="section band center" id="results" aria-labelledby="results-title"><div class="wrap"><h2 id="results-title" class="h2">Results on new photos</h2>
+<p class="lead">Both methods learned from the same 233 photos. We set aside the same 59 other photos to test both.</p>
+<p class="prose">The defect score (F1) drops when the tool misses a defect or flags a good bottle. Passing good bottles earns no extra points. Higher scores are better. The table shows file sizes in mebibytes (MiB) and times in milliseconds (ms).</p>
 <div class="stats"><div class="stat"><b id="metric-finetuned">Loading</b>
-<span>Accuracy score of the bottle-trained model</span></div>
+<span>SurfaceSight defect score</span></div>
 <div class="stat"><b id="metric-baseline">Loading</b>
-<span>Score of the simple method it had to beat</span></div>
+<span>Simpler check’s defect score</span></div>
 <div class="stat"><b id="metric-size">Loading</b>
-<span>Size of the compressed model, about 4 times smaller</span></div>
+<span>File size after compression</span></div>
 <div class="stat"><b id="metric-latency">Loading</b>
-<span>Time to check one photo in thousandths of a second (ms), about 5.4 times faster</span></div>
+<span>Time per photo after compression (median), excluding preparation</span></div>
 </div>
-<table class="metrics-table"><thead><tr><th>Version</th><th>Accuracy score</th><th>Size</th><th>Time per photo</th></tr></thead>
+<table class="metrics-table"><thead><tr><th>Version</th><th>Defect F1</th><th>File size</th><th>Median time per photo</th></tr></thead>
 <tbody id="metrics-body"></tbody></table></div>
 </section>
 
     <section class="section wrap" id="how" aria-labelledby="how-title"><div class="split"><div><h2 id="how-title" class="h2">How it works</h2>
-<p class="prose">The heavy work (teaching the program and testing it) was done once ahead of time. This page shows those saved results, so the demo works instantly with no sign-up.</p>
+<p class="prose">The tool checked these bottles earlier. Your browser shows the saved results.</p>
 </div>
 <ol class="steps"><li><div><b>Collect the photos</b>
 <p>Download 292 labeled bottle photos from a public research collection made for factory-inspection studies.</p>
 </div>
 </li>
 <li><div><b>Hold some photos back</b>
-<p>Keep 59 photos hidden from the model while it learns, so the final score is fair.</p>
+<p>Combine the original groups of photos. Set aside 59 before either method learns from the images or adjusts its settings.</p>
 </div>
 </li>
-<li><div><b>Teach it bottles</b>
-<p>Start from a model that already recognizes everyday photos and teach it good versus broken bottles. Compare it with the same model used as is, without bottle training (the simple method).</p>
+<li><div><b>Teach both methods</b>
+<p>Show both methods the same examples. Only SurfaceSight can also change the patterns it looks for.</p>
 </div>
 </li>
-<li><div><b>Shrink it</b>
-<p>Shrink the trained program so it runs on an ordinary laptop, then check that it still gives the same answers.</p>
+<li><div><b>Make a smaller file</b>
+<p>Test the full-size and compressed copies on the same processor. Compare their decisions with the known answers.</p>
 </div>
 </li>
 <li><div><b>Show the mistakes</b>
@@ -209,9 +209,9 @@
 </section>
 
     <section class="section wrap" id="try" aria-labelledby="try-title"><div class="split"><div><h2 id="try-title" class="h2">Try it</h2>
-<p class="prose">Pick a photo, see what the model said, and compare it with the true answer. The list includes the one photo it got wrong.</p>
+<p class="prose">Compare the original SurfaceSight decisions with the known answers. See the first five test photos and the one photo it got wrong.</p>
 <div class="miss"><h3 class="h3" id="miss-count">Loading</h3>
-<p class="prose">Its only miss was a bottle with a small break at the rim, which it called good. It never threw out a good bottle.</p>
+<p class="prose">The model passed a bottle with a small break. It flagged no good bottles in this set.</p>
 </div>
 </div>
 <div><div class="label-row"><label class="label" for="demo-select">Pick a sample bottle photo</label>
@@ -230,17 +230,17 @@
 </section>
 
     <section class="section wrap" id="technical" aria-labelledby="technical-title"><h2 id="technical-title" class="h2">Technical details</h2>
-<dl class="facts"><div><dt>Data</dt><dd>MVTec AD, bottle category: 292 images (good, broken_large, broken_small, contamination), from the public file-level mirror huggingface.co/datasets/foersben/mvtec-ad, since the official MVTec page needs a download form. License CC BY-NC-SA 4.0, not for commercial use. Raw images stay outside the site.</dd></div>
-<div><dt>Split</dt><dd>Seeded (42) 80/20 stratified split: 233 train, 59 holdout, checked for no filename overlap.</dd></div>
-<div><dt>Models</dt><dd>Baseline: logistic regression on frozen ImageNet ResNet18 features. Fine-tune: ResNet18 layer 4 plus classifier head, two epochs on CPU (PyTorch, torchvision).</dd></div>
-<div><dt>Metric</dt><dd>Binary defect F1 on the holdout: baseline 0.870, fine-tuned 0.96, ONNX int8 0.96 (no change). One false negative (broken_small/005), zero false positives.</dd></div>
-<div><dt>Export</dt><dd>ONNX export, then static QDQ int8 quantization with calibration (ONNX Runtime). Size 44,788,648 to 11,231,354 bytes. Median CPU latency 8.76 ms (PyTorch) to 1.63 ms (int8). Fixed-sample check: max absolute logit difference 0.936 under a 1.0 tolerance, and PyTorch and ONNX predictions agree.</dd></div>
-<div><dt>Limitations</dt><dd>One category, two epochs, image-level classification only (no pixel-level localization). A controlled benchmark, not a production line; verify the mirror against the official source before any commercial or redistributed use. The site is a static recorded demo.</dd></div>
+<dl class="facts"><div><dt>Data</dt><dd>MVTec AD bottles from the foersben/mvtec-ad mirror on Hugging Face. The 292 photos cover good bottles, small and large breaks, and contamination. MVTec Software GmbH licenses the photos, including the samples here, under CC BY-NC-SA 4.0.</dd></div>
+<div><dt>Split</dt><dd>One supervised split with seed 42. We kept the defect proportion similar in the 233 training and 59 holdout photos. Training included labeled defects from the original test folder.</dd></div>
+<div><dt>Models</dt><dd>Both use ImageNet ResNet18 features. The baseline fits logistic regression. Fine-tuning updates layer 4 and the classifier for two epochs on the CPU. The demo shows the fine-tuned PyTorch predictions.</dd></div>
+<div><dt>Metric</dt><dd>Defect F1 was 0.870 for the baseline and 0.960 for PyTorch and both ONNX exports. All three fine-tuned versions missed broken_small/005 and raised no false alarms.</dd></div>
+<div><dt>Export</dt><dd>The INT8 export compresses the weights. Both ONNX models used two threads on the same Apple M4 Max. Median inference time fell from 23.00 ms for FP32 to 13.60 ms for INT8. Across six passes on a busy machine, medians ranged from 14.28 to 33.65 ms for FP32 and 8.87 to 18.74 ms for INT8. After five warm-up calls per model, each pass covered all 59 photos. <a href="data/results.json">Raw measurements</a></dd></div>
+<div><dt>Limitations</dt><dd>One training run on one category. The test does not measure performance on new production lines or the time to capture and prepare a photo.</dd></div>
 </dl>
 </section>
 
     <section class="section band center" aria-labelledby="cta-title"><div class="wrap"><h2 id="cta-title" class="h2">Read the code.</h2>
-<p class="prose">The code on GitHub has every step, the tests, and the exact list of which photos were used for learning and which for testing.</p>
+<p class="prose">GitHub lists which photos each method learned from, the saved predictions, individual times and tests.</p>
 <div class="hero-actions"><a class="btn btn-primary" href="https://github.com/Jeneidi/surfacesight" target="_blank" rel="noopener">View on GitHub</a><a class="btn btn-ghost" href="https://mjeneidi.com" target="_blank" rel="noopener">More projects</a></div>
 </div>
 </section>

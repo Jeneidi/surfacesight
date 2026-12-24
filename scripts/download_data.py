@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import time
@@ -29,22 +30,28 @@ def fetch(url: str) -> bytes:
 def main() -> int:
     project = Path(__file__).resolve().parents[1]
     destination = project / "data" / "raw" / "mvtec_ad"
-    destination.mkdir(parents=True, exist_ok=True)
     entries = json.loads(fetch(TREE_URL))
-    paths = [
-        item["path"]
+    hashes = {
+        item["path"]: item["lfs"]["oid"]
         for item in entries
         if item.get("type") == "file"
         and (item["path"].startswith("bottle/train/good/") or item["path"].startswith("bottle/test/"))
         and item["path"].endswith(".png")
-    ]
-    paths.extend(["bottle/readme.txt", "bottle/license.txt"])
+    }
+    if len(hashes) != 292 or any(".." in Path(name).parts for name in hashes):
+        raise ValueError("Expected 292 MVTec bottle PNG paths")
+    paths = [*hashes, "bottle/readme.txt", "bottle/license.txt"]
     for number, remote_path in enumerate(sorted(paths), start=1):
         local_path = destination / remote_path
         local_path.parent.mkdir(parents=True, exist_ok=True)
-        if local_path.exists() and local_path.stat().st_size > 0:
-            continue
-        local_path.write_bytes(fetch(RAW_BASE + remote_path))
+        digest = hashes.get(remote_path)
+        if local_path.is_file() and local_path.stat().st_size:
+            if not digest or hashlib.sha256(local_path.read_bytes()).hexdigest() == digest:
+                continue
+        data = fetch(RAW_BASE + remote_path)
+        if not data or (digest and hashlib.sha256(data).hexdigest() != digest):
+            raise ValueError(f"Invalid download: {remote_path}")
+        local_path.write_bytes(data)
         if number == 1 or number % 25 == 0 or number == len(paths):
             print(f"downloaded {number}/{len(paths)}: {remote_path}", flush=True)
     print(f"MVTec bottle files ready at {destination}")

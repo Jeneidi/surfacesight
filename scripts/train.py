@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import json
+import platform
 import shutil
+import subprocess
 import sys
 import time
+from itertools import permutations
 from pathlib import Path
 
 import numpy as np
@@ -28,18 +31,7 @@ from src.pipeline import (  # noqa: E402
 )
 
 
-def collect_outputs(model: nn.Module, loader: DataLoader, device: torch.device) -> tuple[np.ndarray, np.ndarray, list[str]]:
-    model.eval()
-    logits: list[np.ndarray] = []
-    labels: list[np.ndarray] = []
-    paths: list[str] = []
-    with torch.inference_mode():
-        for images, batch_labels, batch_paths in loader:
-            values = model(images.to(device)).cpu().numpy()
-            logits.append(values)
-            labels.append(batch_labels.numpy())
-            paths.extend(batch_paths)
-    return np.concatenate(logits), np.concatenate(labels), paths
+THREADS = 2
 
 
 def collect_features(model: nn.Module, loader: DataLoader, device: torch.device) -> tuple[np.ndarray, np.ndarray]:
@@ -53,29 +45,62 @@ def collect_features(model: nn.Module, loader: DataLoader, device: torch.device)
     return np.concatenate(features), np.concatenate(labels)
 
 
-def benchmark_torch(model: nn.Module, sample: torch.Tensor, device: torch.device, repeats: int = 20) -> float:
+def cpu_session(path: Path) -> ort.InferenceSession:
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = THREADS
+    return ort.InferenceSession(str(path), providers=["CPUExecutionProvider"], sess_options=options)
+
+
+def baseline_predictions(scores: np.ndarray) -> np.ndarray:
+    if not np.isfinite(scores).all():
+        raise ValueError("Invalid baseline scores")
+    return (scores > 0).astype(int)
+
+
+def check_logits(values: np.ndarray) -> None:
+    if values.shape != (1, 2) or not np.isfinite(values).all():
+        raise ValueError(f"Invalid bottle logits: {values}")
+
+
+@torch.inference_mode()
+def benchmark(model, fp32, int8, images):
     model.eval()
-    with torch.inference_mode():
-        for _ in range(5):
-            model(sample.to(device))
-        values: list[float] = []
-        for _ in range(repeats):
-            start = time.perf_counter_ns()
-            model(sample.to(device))
-            values.append((time.perf_counter_ns() - start) / 1_000_000)
-    return float(np.median(values))
+    runners = {
+        "pytorch": lambda image: model(image).numpy(),
+        "onnx_fp32": lambda image: fp32.run(None, {"input": image})[0],
+        "onnx_int8": lambda image: int8.run(None, {"input": image})[0],
+    }
+    arrays = [image.numpy() for image in images]
+    times = {name: [] for name in runners}
+    logits = {name: [] for name in runners}
+    for name, run in runners.items():
+        for image in (images if name == "pytorch" else arrays)[:5]:
+            check_logits(run(image))
 
-
-def benchmark_onnx(session: ort.InferenceSession, sample: np.ndarray, repeats: int = 20) -> float:
-    input_name = session.get_inputs()[0].name
-    for _ in range(5):
-        session.run(None, {input_name: sample})
-    values: list[float] = []
-    for _ in range(repeats):
-        start = time.perf_counter_ns()
-        session.run(None, {input_name: sample})
-        values.append((time.perf_counter_ns() - start) / 1_000_000)
-    return float(np.median(values))
+    # Each version goes first, second and last equally often on every photo.
+    for trial, order in enumerate(permutations(runners)):
+        for name in order:
+            times[name].append([])
+        for i, image in enumerate(images):
+            for name in order:
+                run = runners[name]
+                sample = image if name == "pytorch" else arrays[i]
+                start = time.perf_counter_ns()
+                output = run(sample)
+                elapsed = time.perf_counter_ns() - start
+                check_logits(output)
+                times[name][-1].append(elapsed)
+                if trial == 0:
+                    logits[name].append(output[0].tolist())
+                elif output.argmax() != np.argmax(logits[name][i]):
+                    raise ValueError(f"Unstable prediction for {name} on image {i}")
+    cpu = platform.processor()
+    if sys.platform == "darwin":
+        cpu = subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"], text=True).strip()
+    return logits, {
+        "cpu": cpu, "threads": torch.get_num_threads(), "input_shape": int8.get_inputs()[0].shape,
+        "torch": torch.__version__, "onnxruntime": ort.__version__, "times_ns": times,
+    }
 
 
 class CalibrationReader(CalibrationDataReader):
@@ -88,7 +113,7 @@ class CalibrationReader(CalibrationDataReader):
 
 def main() -> int:
     set_seed(42)
-    torch.set_num_threads(2)
+    torch.set_num_threads(THREADS)
     device = torch.device("cpu")
     data_root = ROOT / "data" / "raw" / "mvtec_ad"
     artifacts = ROOT / "artifacts"
@@ -119,8 +144,8 @@ def main() -> int:
     baseline_holdout_x, baseline_holdout_y = collect_features(baseline_model, holdout_loader, device)
     baseline_classifier = LogisticRegression(max_iter=1000, solver="liblinear", random_state=42)
     baseline_classifier.fit(baseline_train_x, baseline_train_y)
-    baseline_predictions = baseline_classifier.predict(baseline_holdout_x)
-    baseline_f1 = binary_f1(baseline_holdout_y, baseline_predictions)
+    baseline_scores = baseline_classifier.decision_function(baseline_holdout_x)
+    baseline_f1 = binary_f1(baseline_holdout_y, baseline_predictions(baseline_scores))
 
     model, _ = build_resnet18(weights=True)
     model.to(device)
@@ -134,11 +159,6 @@ def main() -> int:
             loss.backward()
             optimizer.step()
         print(f"epoch {epoch + 1}/2 complete", flush=True)
-
-    holdout_logits, holdout_labels, holdout_paths = collect_outputs(model, holdout_loader, device)
-    holdout_probabilities = torch.softmax(torch.from_numpy(holdout_logits), dim=1).numpy()
-    fine_predictions = holdout_probabilities.argmax(axis=1)
-    fine_f1 = binary_f1(holdout_labels, fine_predictions)
 
     pytorch_path = artifacts / "resnet18_finetuned.pt"
     torch.save(model.state_dict(), pytorch_path)
@@ -155,35 +175,34 @@ def main() -> int:
         dynamo=False,
     )
     onnx_int8_path = artifacts / "resnet18_finetuned.int8.onnx"
-    calibration_session = ort.InferenceSession(str(onnx_fp32_path), providers=["CPUExecutionProvider"])
+    fp32 = cpu_session(onnx_fp32_path)
     quantize_static(
         str(onnx_fp32_path),
         str(onnx_int8_path),
-        CalibrationReader(train_eval_loader.dataset, calibration_session.get_inputs()[0].name),
+        CalibrationReader(train_eval_loader.dataset, fp32.get_inputs()[0].name),
         quant_format=QuantFormat.QDQ,
         activation_type=QuantType.QUInt8,
         weight_type=QuantType.QInt8,
         per_channel=False,
     )
 
-    session = ort.InferenceSession(
-        str(onnx_int8_path),
-        providers=["CPUExecutionProvider"],
-        sess_options=ort.SessionOptions(),
-    )
-    sample_np = sample_tensor.numpy().astype(np.float32)
-    torch_sample_logits = model(sample_tensor).detach().numpy()
-    onnx_sample_logits = session.run(None, {session.get_inputs()[0].name: sample_np})[0]
-    max_abs_diff = float(np.max(np.abs(torch_sample_logits - onnx_sample_logits)))
-    prediction_agrees = int(torch_sample_logits.argmax(axis=1)[0]) == int(onnx_sample_logits.argmax(axis=1)[0])
-    if max_abs_diff > 1.0 or not prediction_agrees:
-        raise AssertionError(f"ONNX int8 fixed-sample check failed: max_abs_diff={max_abs_diff}, prediction_agrees={prediction_agrees}")
-
-    torch_latency = benchmark_torch(model, sample_tensor, device)
-    onnx_latency = benchmark_onnx(session, sample_np)
-    int8_logits = np.concatenate([session.run(None, {session.get_inputs()[0].name: image.unsqueeze(0).numpy()})[0] for image, _, _ in holdout_set])
+    session = cpu_session(onnx_int8_path)
+    images = [image.unsqueeze(0) for image, _, _ in holdout_set]
+    logits, timings = benchmark(model, fp32, session, images)
+    holdout_labels = baseline_holdout_y
+    holdout_paths = [item["path"] for item in holdout_samples]
+    holdout_logits = np.array(logits["pytorch"], dtype=np.float32)
+    holdout_probabilities = torch.softmax(torch.from_numpy(holdout_logits), dim=1).numpy()
+    fine_predictions = holdout_logits.argmax(axis=1)
+    fine_f1 = binary_f1(holdout_labels, fine_predictions)
+    fp32_f1 = binary_f1(holdout_labels, np.argmax(logits["onnx_fp32"], axis=1))
+    int8_logits = np.array(logits["onnx_int8"], dtype=np.float32)
     int8_predictions = int8_logits.argmax(axis=1)
     int8_f1 = binary_f1(holdout_labels, int8_predictions)
+    max_abs_diff = float(np.max(np.abs(holdout_logits[0] - int8_logits[0])))
+    prediction_agrees = bool(fine_predictions[0] == int8_predictions[0])
+    if max_abs_diff > 1.0 or not prediction_agrees:
+        raise AssertionError(f"ONNX int8 fixed-sample check failed: max_abs_diff={max_abs_diff}, prediction_agrees={prediction_agrees}")
 
     misclassified = []
     for path, label, prediction, probabilities in zip(holdout_paths, holdout_labels, fine_predictions, holdout_probabilities):
@@ -227,15 +246,21 @@ def main() -> int:
             "train_images": len(train_samples),
             "holdout_images": len(holdout_samples),
         },
+        "split": manifest,
+        "baseline_scores": baseline_scores.tolist(),
+        "logits": logits,
+        "benchmark": timings,
         "metrics": {
             "baseline_f1": baseline_f1,
             "finetuned_f1": fine_f1,
+            "fp32_f1": fp32_f1,
             "int8_f1": int8_f1,
             "int8_f1_change_vs_finetuned": int8_f1 - fine_f1,
             "pytorch_model_bytes": pytorch_path.stat().st_size,
             "onnx_int8_bytes": onnx_int8_path.stat().st_size,
-            "pytorch_latency_ms_median": torch_latency,
-            "onnx_int8_latency_ms_median": onnx_latency,
+            "onnx_fp32_bytes": onnx_fp32_path.stat().st_size,
+            **{f"{name}_latency_ms_median": float(np.median(values)) / 1e6
+               for name, values in timings["times_ns"].items()},
             "onnx_max_abs_diff": max_abs_diff,
             "onnx_fixed_sample_prediction_agrees": prediction_agrees,
             "onnx_logit_tolerance": 1.0,
